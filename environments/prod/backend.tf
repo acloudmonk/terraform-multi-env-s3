@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    bucket         = "my-terraform-state-bucket"
+    bucket         = "terraform-state-bucket-sachin"
     key            = "prod/terraform.tfstate"
     region         = "eu-west-1"
     dynamodb_table = "terraform-lock"
