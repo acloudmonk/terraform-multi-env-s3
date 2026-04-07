@@ -1,0 +1,68 @@
+name: Terraform Deployment
+
+on:
+  push:
+    branches:
+      - dev
+      - qa
+      - main
+
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - qa
+          - prod
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: ${{ github.event.inputs.environment || github.ref_name }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Set Environment
+        run: |
+          if [[ "${ENVIRONMENT}" == "main" ]]; then
+            echo "ENVIRONMENT=prod" >> $GITHUB_ENV
+          fi
+
+      - name: Set AWS Region
+        run: |
+          if [[ "${ENVIRONMENT}" == "dev" ]]; then
+            echo "AWS_REGION=ap-south-1" >> $GITHUB_ENV
+          elif [[ "${ENVIRONMENT}" == "qa" ]]; then
+            echo "AWS_REGION=us-east-1" >> $GITHUB_ENV
+          elif [[ "${ENVIRONMENT}" == "prod" ]]; then
+            echo "AWS_REGION=eu-west-1" >> $GITHUB_ENV
+          fi
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Configure AWS
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init
+        working-directory: environments/${{ env.ENVIRONMENT }}
+        run: terraform init
+
+      - name: Terraform Plan
+        working-directory: environments/${{ env.ENVIRONMENT }}
+        run: terraform plan -var="aws_region=${{ env.AWS_REGION }}" -var="environment=${{ env.ENVIRONMENT }}"
+
+      - name: Terraform Apply
+        working-directory: environments/${{ env.ENVIRONMENT }}
+        run: terraform apply -auto-approve -var="aws_region=${{ env.AWS_REGION }}" -var="environment=${{ env.ENVIRONMENT }}"
