@@ -3,7 +3,7 @@ provider "aws" {
 }
 
 module "s3" {
-  source       = "../../modules/s3"
-  bucket_name  = "my-qa-bucket-${var.environment}"
-  environment  = var.environment
+  source      = "../../modules/s3"
+  bucket_name = var.bucket_name
+  environment = var.environment
 }
