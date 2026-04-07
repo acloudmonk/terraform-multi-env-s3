@@ -1,26 +1,30 @@
-# Terraform Multi-Environment Deployment with GitHub Actions
+# Terraform Multi-Environment Deployment (Manual)
 
-This project demonstrates deploying an AWS S3 bucket across Dev, QA, and Prod environments using Terraform and GitHub Actions.
+## 🚀 Features
+- Single branch (main)
+- Manual deployment using GitHub Actions
+- Dynamic bucket naming
+- Region mapping based on environment
 
-## Environments & Regions
-- Dev  -> ap-south-1
-- QA   -> us-east-1
-- Prod -> eu-west-1
+## 🌍 Environments
+| Env  | Region      |
+|------|------------|
+| dev  | ap-south-1 |
+| qa   | us-east-1  |
+| prod | eu-west-1  |
 
-## Features
-- Branch-based deployment
-- Manual workflow trigger
-- Reusable Terraform modules
-- Remote backend support
+## 🧪 Usage
+1. Go to GitHub → Actions
+2. Click "Run Workflow"
+3. Select:
+   - Environment (dev/qa/prod)
+   - Base bucket name (e.g. abc)
 
-## Usage
-1. Add AWS credentials in GitHub Secrets:
-   - AWS_ACCESS_KEY_ID
-   - AWS_SECRET_ACCESS_KEY
+## 🔥 Example
+Input:
+- env = dev
+- base name = abc
 
-2. Push to branches:
-   - dev → Dev deployment
-   - qa → QA deployment
-   - main → Prod deployment
-
-3. Or trigger manually from GitHub Actions.
+Output:
+- Bucket = abc-dev
+- Region = ap-south-1
